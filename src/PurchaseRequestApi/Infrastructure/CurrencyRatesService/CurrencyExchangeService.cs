@@ -138,7 +138,23 @@ public sealed class CurrencyExchangeService : ICurrencyExchangeService, IHostedS
 
             var opts = _options.Value;
 
-            var url = $"{opts.BaseUrl}latest?access_key={opts.ApiKey}";
+            if (string.IsNullOrWhiteSpace(opts.ApiKey))
+            {
+                _logger.LogWarning("Exchange-rate API key is not configured. Skipping rate refresh.");
+                return;
+            }
+
+            var baseUrl = string.IsNullOrWhiteSpace(opts.BaseUrl)
+                ? "https://api.exchangeratesapi.io/v1/"
+                : opts.BaseUrl;
+
+            if (!Uri.TryCreate(baseUrl, UriKind.Absolute, out var baseUri))
+            {
+                _logger.LogWarning("Exchange-rate API base URL is invalid. Skipping rate refresh.");
+                return;
+            }
+
+            var url = new Uri(baseUri, $"latest?access_key={Uri.EscapeDataString(opts.ApiKey)}");
             ExchangeRatesApiResponse? response;
             try
             {
