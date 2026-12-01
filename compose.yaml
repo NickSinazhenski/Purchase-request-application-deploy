@@ -1,0 +1,63 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-teamProject}
+      POSTGRES_USER: ${POSTGRES_USER:-postgres}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Copy .env.example to .env and set POSTGRES_PASSWORD}
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test:
+        - CMD-SHELL
+        - pg_isready -U "$${POSTGRES_USER}" -d "$${POSTGRES_DB}"
+      interval: 5s
+      timeout: 5s
+      retries: 10
+      start_period: 5s
+
+  api:
+    build:
+      context: .
+      dockerfile: src/PurchaseRequestApi/WebApi/Dockerfile
+    environment:
+      ASPNETCORE_ENVIRONMENT: Production
+      ASPNETCORE_URLS: http://+:8080
+      DbOptions__Host: postgres
+      DbOptions__Database: ${POSTGRES_DB:-teamProject}
+      DbOptions__Username: ${POSTGRES_USER:-postgres}
+      DbOptions__Password: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}
+      DbOptions__RequireSsl: "false"
+      JwtOptions__Secret: ${JWT_SECRET:?Set JWT_SECRET in .env}
+      JwtOptions__Issuer: ${JWT_ISSUER:-PurchaseRequestApi}
+      JwtOptions__Audience: ${JWT_AUDIENCE:-PurchaseRequestFrontend}
+      JwtOptions__ExpirationHours: ${JWT_EXPIRATION_HOURS:-24}
+      CurrencyExchangeOptions__ApiKey: ${CURRENCY_EXCHANGE_API_KEY:-}
+      CurrencyExchangeOptions__BaseUrl: https://api.exchangeratesapi.io/v1/
+      CurrencyExchangeOptions__RefreshInterval: 12:00:00
+      CurrencyExchangeOptions__MaxDataAge: 12:00:00
+      CurrencyExchangeOptions__BaseCurrencies__0: EUR
+      CurrencyExchangeOptions__BaseCurrencies__1: USD
+      CurrencyExchangeOptions__BaseCurrencies__2: GBP
+    depends_on:
+      postgres:
+        condition: service_healthy
+    ports:
+      - "${API_PORT:-5240}:8080"
+    volumes:
+      - api_logs:/app/logs
+
+  frontend:
+    build:
+      context: ./src/PurchaseRequestFrontend
+      dockerfile: Dockerfile
+    depends_on:
+      - api
+    environment:
+      API_HOST: api
+    ports:
+      - "${FRONTEND_PORT:-8081}:80"
+
+volumes:
+  postgres_data:
+  api_logs:

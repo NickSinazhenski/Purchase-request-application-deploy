@@ -1,0 +1,69 @@
+.status {
+  display: inline-flex !important;
+  align-items: center !important;
+  flex-direction: row !important;
+  justify-content: center;
+  gap: 5px;
+  width: max-content;
+  min-width: max-content;
+  padding: 4px 12px;
+  border-radius: 999px;
+  font-size: 13px;
+  font-weight: 550;
+  line-height: 1.2;
+  white-space: nowrap !important;
+}
+
+.status::before {
+  display: inline-block;
+  flex: 0 0 6px;
+  width: 6px;
+  height: 6px;
+  border-radius: 999px;
+  content: "";
+}
+
+.status-new {
+  background: var(--orange-soft);
+  color: var(--orange);
+}
+
+.status-new::before {
+  background: var(--orange);
+}
+
+.status-resubmitted {
+  background: #eef2ff;
+  color: #1e3a8a;
+}
+
+.status-resubmitted::before {
+  background: #1e3a8a;
+}
+
+.status-approved {
+  background: var(--green-soft);
+  color: var(--green);
+}
+
+.status-approved::before {
+  background: var(--green);
+}
+
+.status-for-revision {
+  background: var(--blue-soft);
+  color: var(--blue);
+}
+
+.status-for-revision::before {
+  background: var(--blue);
+}
+
+.status-rejected {
+  background: var(--danger-soft);
+  color: var(--danger);
+}
+
+.status-rejected::before {
+  background: var(--danger);
+}
