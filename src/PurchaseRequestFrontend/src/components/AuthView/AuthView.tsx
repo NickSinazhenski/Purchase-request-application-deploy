@@ -7,7 +7,6 @@ import {
   loginAccountApi,
   loadAccounts,
   loadRegions,
-  loadRoles,
   setAuthToken,
 } from '../../api'
 import type {
@@ -66,7 +65,6 @@ export function AuthView({
   const [acceptTerms, setAcceptTerms] = useState(false)
   const [errors, setErrors] = useState<AuthErrors>({})
   const [regions, setRegions] = useState<RegionOption[]>([])
-  const [selectedRoleId, setSelectedRoleId] = useState('')
   const [selectedRegionId, setSelectedRegionId] = useState('')
   const [apiError, setApiError] = useState('')
   const [isLoadingAuthOptions, setIsLoadingAuthOptions] = useState(false)
@@ -85,19 +83,9 @@ export function AuthView({
       try {
         setIsLoadingAuthOptions(true)
         setApiError('')
-        const [rolesResult, regionsResult] = await Promise.all([
-          loadRoles(),
-          loadRegions(),
-        ])
+        const regionsResult = await loadRegions()
 
         if (!mounted) return
-
-        if (rolesResult.isSuccess && rolesResult.data) {
-          const requesterRole =
-            rolesResult.data.find((role) => role.name === 'Requester') ??
-            rolesResult.data[0]
-          setSelectedRoleId(requesterRole?.id ?? '')
-        }
 
         if (regionsResult.isSuccess && regionsResult.data) {
           setRegions(regionsResult.data)
@@ -110,7 +98,6 @@ export function AuthView({
         if (mounted) {
           setRegions([])
           setSelectedRegionId('')
-          setSelectedRoleId('')
           setApiError(
             'Unable to load signup options from API.',
           )
@@ -161,9 +148,6 @@ export function AuthView({
         nextErrors.region = 'Region is required.'
       }
 
-      if (!selectedRoleId) {
-        nextErrors.role = 'Role is required.'
-      }
     }
 
     setErrors(nextErrors)
@@ -183,9 +167,9 @@ export function AuthView({
       setIsSubmitting(true)
 
       if (isSignup) {
-        if (!selectedRegionId || !selectedRoleId) {
+        if (!selectedRegionId) {
           setApiError(
-            'Account creation needs region and requester role data from the backend.',
+            'Account creation needs region data from the backend.',
           )
           return
         }
@@ -196,7 +180,6 @@ export function AuthView({
           name: `${firstName.trim()} ${lastName.trim()}`.trim(),
           regionId: selectedRegionId,
           approverProfileId: null,
-          roleIds: [selectedRoleId],
         })
 
         if (!result.isSuccess || !result.data) {

@@ -32,20 +32,19 @@ namespace Application.BusinessLogic.AccountLogic.CreateAccount
                 return Result<AccountResDto>.Failure(err);
             }
 
-            if (request.Dto.ApproverProfileId.HasValue)
+            // Account creation is public, so role and approver assignments must
+            // come from the server rather than from the submitted DTO.
+            var requesterRole = await _dbContext.Roles
+                .SingleOrDefaultAsync(r => r.Name == "Requester", cancellationToken);
+
+            if (requesterRole is null)
             {
-                var profileExists = _dbContext.ApproverProfiles.Any(p => p.Id == request.Dto.ApproverProfileId.Value);
-                if (!profileExists)
-                {
-                    var err = new Error(404, $"ApproverProfile with id={request.Dto.ApproverProfileId} not found");
-                    _logger.LogError(err.ToString());
-                    return Result<AccountResDto>.Failure(err);
-                }
+                var err = new Error(500, "The default Requester role is not configured.");
+                _logger.LogError(err.ToString());
+                return Result<AccountResDto>.Failure(err);
             }
 
-            var roles = await _dbContext.Roles
-                .Where(r => request.Dto.RoleIds.Contains(r.Id))
-                .ToListAsync(cancellationToken);
+            var roles = new List<Role> { requesterRole };
 
             var account = new Account
             {
@@ -53,7 +52,7 @@ namespace Application.BusinessLogic.AccountLogic.CreateAccount
                 Password = PasswordHash.Create(request.Dto.Password),
                 Name = request.Dto.Name,
                 RegionId = request.Dto.RegionId,
-                ApproverProfileId = request.Dto.ApproverProfileId,
+                ApproverProfileId = null,
                 Region = region,
                 ApproverProfile = null!,
                 Role = roles
