@@ -450,13 +450,6 @@ export function AuthView({
 
           {apiError && <small className="auth-api-error">{apiError}</small>}
 
-          {!isSignup && (
-            <p className="auth-note">
-              Seeded accounts use logins like admin and passwords like
-              hashed_password_4.
-            </p>
-          )}
-
           <button className="auth-submit" disabled={isSubmitting} type="submit">
             {isSubmitting
               ? isSignup
