@@ -162,6 +162,8 @@ export function AuthView({
       return
     }
 
+    let createdAccount: AccountOption | undefined
+
     try {
       setApiError('')
       setIsSubmitting(true)
@@ -188,8 +190,7 @@ export function AuthView({
           return
         }
 
-        onSuccess(result.data)
-        return
+        createdAccount = result.data
       }
 
       const result = await loginAccountApi({
@@ -198,7 +199,9 @@ export function AuthView({
       })
 
       if (!result.isSuccess || !result.data) {
-        setApiError('Invalid login or password.')
+        setApiError(createdAccount
+          ? 'Account created. Open the sign-in page and log in with your new credentials.'
+          : 'Invalid login or password.')
         return
       }
 
@@ -240,10 +243,12 @@ export function AuthView({
         }
       }
 
-      onSuccess(signedInAccount)
+      onSuccess({ ...signedInAccount, ...createdAccount, token })
     } catch (error) {
       setApiError(
-        error instanceof Error ? error.message : 'Account request failed.',
+        createdAccount
+          ? 'Account created. Open the sign-in page and log in with your new credentials.'
+          : error instanceof Error ? error.message : 'Account request failed.',
       )
     } finally {
       setIsSubmitting(false)
