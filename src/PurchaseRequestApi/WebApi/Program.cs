@@ -66,6 +66,11 @@ if (app.Environment.IsProduction())
     await using var scope = app.Services.CreateAsyncScope();
     var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
     await db.Database.MigrateAsync();
+
+    if (!string.IsNullOrEmpty(builder.Configuration["RAILWAY_PROJECT_ID"]))
+    {
+        await RailwaySeedCredentials.ApplyAsync(db, builder.Configuration["DEPLOY_ADMIN_PASSWORD"]);
+    }
 }
 
 app.UseMiddleware<ExceptionMiddleware>();
