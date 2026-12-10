@@ -1,6 +1,7 @@
 using Application;
 using Infrastructure;
 using Infrastructure.Database;
+using Infrastructure.CurrencyRatesService;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
@@ -14,6 +15,13 @@ using WebApi.Middleware;
 var builder = WebApplication.CreateBuilder(args);
 
 builder.ConfigureProjectsOptions();
+builder.Services.PostConfigure<CurrencyExchangeOptions>(options =>
+{
+    if (!string.IsNullOrEmpty(builder.Configuration["RAILWAY_PROJECT_ID"]))
+    {
+        options.UseDemoFallback = builder.Configuration.GetValue("CurrencyExchangeOptions:UseDemoFallback", true);
+    }
+});
 
 using var log = new LoggerConfiguration()
     .ReadFrom.Configuration(builder.Configuration)

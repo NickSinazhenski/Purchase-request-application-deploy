@@ -88,13 +88,18 @@ public sealed class CurrencyExchangeService : ICurrencyExchangeService, IHostedS
             await RefreshRatesAsync(ct);
         }
 
-        var rates = _rates
-            ?? throw new InvalidOperationException("Exchange rates could not be loaded.");
+        var rates = _rates;
+        if (rates is not null && TryGetRate(rates, from, to) is decimal rate)
+            return rate;
 
-        return TryGetRate(rates, from, to)
-            ?? throw new KeyNotFoundException(
-                $"No exchange rate found for {from} → {to}. " +
-                $"Available bases: {string.Join(", ", rates.Keys)}");
+        // Fixed demo values are approximate and must never be treated as live rates.
+        if (_options.Value.UseDemoFallback)
+        {
+            if (from == "EUR" && to == "USD") return 1.10m;
+            if (from == "USD" && to == "EUR") return 1m / 1.10m;
+        }
+
+        throw new InvalidOperationException($"Exchange rate for {from}/{to} is unavailable.");
     }
 
     
