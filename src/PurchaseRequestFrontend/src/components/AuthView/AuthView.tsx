@@ -180,6 +180,7 @@ export function AuthView({
           name: `${firstName.trim()} ${lastName.trim()}`.trim(),
           regionId: selectedRegionId,
           approverProfileId: null,
+          roleIds: [],
         })
 
         if (!result.isSuccess || !result.data) {
